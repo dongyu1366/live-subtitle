@@ -1,0 +1,12 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+
+# Third-party stream content (audio clips, transcripts, translations) - do not publish
+eval/audio/
+logs/*
+!logs/.gitkeep
+
+# Local screenshots / scratch
+*.png

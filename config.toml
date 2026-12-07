@@ -1,0 +1,42 @@
+[ollama]
+host = "http://localhost:11434"
+translate_model = "translategemma:4b"
+keep_alive = "30m"
+
+[translate]
+source_lang = "Japanese"
+target_lang = "Traditional Chinese (Taiwan)"
+temperature = 0.1
+max_tokens = 128
+
+[stt]
+model = "large-v3"
+device = "cuda"
+compute_type = "int8_float16"
+language = "ja"
+beam_size = 1
+
+[filter]
+# drop segments that look like Whisper hallucinations
+max_no_speech_prob = 0.6
+min_avg_logprob = -1.0
+max_compression_ratio = 2.4
+min_chars_per_sec = 1.0      # applied only to segments longer than long_segment_sec
+long_segment_sec = 8.0
+blocklist = [
+  "ご視聴ありがとうございました",
+  "ご視聴ありがとうございます",
+  "チャンネル登録",
+  "高評価",
+  "字幕",
+  "おやすみなさい",
+]
+
+[live]
+sample_rate = 16000
+poll_sec = 0.4              # how often the VAD checks the buffer
+end_silence_sec = 0.6       # silence after speech that closes a sentence
+max_segment_sec = 10.0      # force a cut for very long sentences
+min_segment_sec = 0.4
+max_buffer_sec = 30.0
+port = 8765

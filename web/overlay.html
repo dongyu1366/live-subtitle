@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>Live Subtitle</title>
+<style>
+  html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif}
+  #box{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);width:86%;text-align:center;transition:opacity .4s;opacity:0}
+  #box.show{opacity:1}
+  .zh{display:inline-block;font-size:42px;font-weight:700;color:#fff;line-height:1.3;padding:4px 16px;border-radius:8px;
+      background:rgba(0,0,0,.55);text-shadow:0 0 6px #000,0 0 3px #000}
+  .ja{display:block;margin-top:6px;font-size:22px;color:#ddd;text-shadow:0 0 4px #000}
+</style></head><body>
+<div id="box"><span class="zh" id="zh"></span><span class="ja" id="ja"></span></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const showJa = q.get("ja") !== "0";
+  const box = document.getElementById("box"), zh = document.getElementById("zh"), ja = document.getElementById("ja");
+  const queue = []; let busy = false, hideTimer;
+  function next() {
+    if (!queue.length) { busy = false; hideTimer = setTimeout(() => box.classList.remove("show"), 2500); return; }
+    busy = true; clearTimeout(hideTimer);
+    const m = queue.shift();
+    zh.textContent = m.zh; ja.textContent = showJa ? m.ja : "";
+    box.classList.add("show");
+    // hold time scales with length; shrink when backlog builds up
+    let ms = Math.max(1300, 130 * m.zh.length);
+    if (queue.length >= 3) ms = 700; else if (queue.length >= 1) ms *= 0.7;
+    setTimeout(next, ms);
+  }
+  new EventSource("/events").onmessage = e => {
+    queue.push(JSON.parse(e.data));
+    while (queue.length > 6) queue.shift();   // drop oldest if far behind
+    if (!busy) next();
+  };
+</script></body></html>
